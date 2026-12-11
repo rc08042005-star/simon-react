@@ -4,7 +4,7 @@ import '../play.css'
 
 const colors = ['green', 'red', 'yellow', 'blue']
 
-function Play() {
+function Play({ username }) {
   const [score, setScore] = useState(0)
   const [active, setActive] = useState(null)
   const [message, setMessage] = useState('Press Reset to start')
@@ -91,6 +91,28 @@ function Play() {
   }
 
   // Handle clicks on the colored buttons
+  async function saveScore() {
+    if (score <= 0) return
+
+    try {
+      const response = await fetch('/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: username,
+          score: score,
+          date: new Date().toLocaleDateString(),
+        }),
+      })
+
+      if (!response.ok) {
+        console.error('Unable to save score')
+      }
+    } catch (error) {
+      console.error('Score submission failed', error)
+    }
+  }
+
   function handleColorClick(color) {
     if (!acceptingRef.current) {
       return
@@ -106,6 +128,7 @@ function Play() {
       acceptingRef.current = false
       setPlaying(false)
       setMessage('Game Over! Press Reset to try again.')
+      saveScore()
       return
     }
 
@@ -132,7 +155,7 @@ function Play() {
       <div className="players">
         Player:
         <span className="player-name">
-          {' '}Mystery player
+          {' '}{username}
         </span>
       </div>
 
