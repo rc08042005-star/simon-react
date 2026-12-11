@@ -1,19 +1,36 @@
-import '../scores.css'
+import { useEffect, useState } from 'react'
+import './scores.css'
 
 function Scores() {
-  const scores = [
-    { name: 'Linus', score: 377, date: 'May 20, 2024' },
-    { name: 'Charlie', score: 300, date: 'May 19, 2024' },
-    { name: 'Lucy', score: 250, date: 'May 18, 2024' },
-    { name: 'Snoopy', score: 200, date: 'May 17, 2024' },
-    { name: 'Schroeder', score: 150, date: 'May 16, 2024' }
-  ]
+  const [scores, setScores] = useState([])
+  const [message, setMessage] = useState('Loading scores...')
+
+  useEffect(() => {
+    async function loadScores() {
+      try {
+        const response = await fetch('/api/scores')
+
+        if (!response.ok) {
+          setMessage('Unable to load scores. Please log in again.')
+          return
+        }
+
+        const data = await response.json()
+        setScores(data)
+        setMessage(data.length === 0 ? 'No scores yet.' : '')
+      } catch {
+        setMessage('Unable to connect to server.')
+      }
+    }
+
+    loadScores()
+  }, [])
 
   return (
     <main className="scores-page">
-      <h1>Simon Scores</h1>
+      <h2>High Scores</h2>
 
-      <p>Top players and their scores</p>
+      {message && <p>{message}</p>}
 
       <table>
         <thead>
@@ -26,12 +43,12 @@ function Scores() {
         </thead>
 
         <tbody>
-          {scores.map((player, index) => (
-            <tr key={index}>
+          {scores.map((score, index) => (
+            <tr key={score._id || index}>
               <td>{index + 1}</td>
-              <td>{player.name}</td>
-              <td>{player.score}</td>
-              <td>{player.date}</td>
+              <td>{score.name}</td>
+              <td>{score.score}</td>
+              <td>{score.date}</td>
             </tr>
           ))}
         </tbody>
