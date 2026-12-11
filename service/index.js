@@ -1,3 +1,4 @@
+const { initializeWebSocket } = require('./websocket.js');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
@@ -133,3 +134,5 @@ function setAuthCookie(res, authToken) {
 const httpService = app.listen(port, () => {
   console.log(`Listening on port ${port}`);
 });
+
+initializeWebSocket(httpService);
