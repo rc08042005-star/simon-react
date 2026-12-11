@@ -2,7 +2,7 @@ const { MongoClient } = require('mongodb');
 const config = require('./dbConfig.json');
 
 const url = config.connectionString;;
-const client = new MongoClient(url);
+const client = new MongoClient(url, { family: 4, serverSelectionTimeoutMS: 10000 });
 const db = client.db('simon');
 const userCollection = db.collection('user');
 const scoreCollection = db.collection('score');
@@ -13,7 +13,7 @@ const scoreCollection = db.collection('score');
     await db.command({ ping: 1 });
     console.log(`Connect to database`);
   } catch (ex) {
-    console.log(`Unable to connect to database with ${url} because ${ex.message}`);
+    console.log(`Unable to connect to database. Check database configuration.`);
     process.exit(1);
   }
 })();
