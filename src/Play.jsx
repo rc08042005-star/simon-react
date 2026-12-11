@@ -1,3 +1,4 @@
+import { connectNotifier, broadcastEvent } from './gameNotifier.js'
 
 import { useState, useRef, useEffect } from 'react'
 import '../play.css'
@@ -5,6 +6,18 @@ import '../play.css'
 const colors = ['green', 'red', 'yellow', 'blue']
 
 function Play({ username }) {
+  const [events, setEvents] = useState([])
+
+  useEffect(() => {
+    return connectNotifier((event) => {
+      const message = event.type === 'gameStart'
+        ? `${event.username} started a game`
+        : `${event.username} finished with a score of ${event.score}`
+
+      setEvents(previous => [message, ...previous].slice(0, 5))
+    })
+  }, [])
+
   const [score, setScore] = useState(0)
   const [active, setActive] = useState(null)
   const [message, setMessage] = useState('Press Reset to start')
@@ -76,6 +89,8 @@ function Play({ username }) {
 
   // Start a new game
   function resetGame() {
+    broadcastEvent('gameStart', username)
+
     clearTimers()
 
     acceptingRef.current = false
@@ -129,6 +144,8 @@ function Play({ username }) {
       setPlaying(false)
       setMessage('Game Over! Press Reset to try again.')
       saveScore()
+      broadcastEvent('gameEnd', username, score)
+
       return
     }
 
@@ -152,6 +169,14 @@ function Play({ username }) {
 
   return (
     <main className="play-page">
+      <section className="live-activity">
+        <h3>Live Player Activity</h3>
+        {events.length === 0 && <p>Waiting for player activity...</p>}
+        {events.map((event, index) => (
+          <p key={index}>{event}</p>
+        ))}
+      </section>
+
       <div className="players">
         Player:
         <span className="player-name">
